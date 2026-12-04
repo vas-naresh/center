@@ -53,4 +53,34 @@ public class SecurityConfig {
         .addFilterBefore(tokenAuthFilter, UsernamePasswordAuthenticationFilter.class);
     return http.build();
   }
+  @Bean
+public SecurityFilterChain securityFilterChain(
+        HttpSecurity http) throws Exception {
+
+    http
+        .csrf(csrf -> csrf.disable())
+
+        .authorizeHttpRequests(auth -> auth
+
+            // Public frontend resources
+            .requestMatchers(
+                "/",
+                "/index.html",
+                "/assets/**",
+                "/favicon.ico",
+                "/login",
+                "/login/**"
+            ).permitAll()
+
+            // Public authentication APIs
+            .requestMatchers(
+                "/api/auth/**"
+            ).permitAll()
+
+            // All remaining requests require authentication
+            .anyRequest().authenticated()
+        );
+
+    return http.build();
+}
 }
