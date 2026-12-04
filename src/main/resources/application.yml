@@ -1,0 +1,38 @@
+server:
+  port: ${PORT:8080}
+  tomcat:
+    max-http-form-post-size: 20MB
+    max-swallow-size: 20MB
+
+spring:
+  application:
+    name: division-voter-center
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  web:
+    resources:
+      static-locations: classpath:/static/,file:/app/public/
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+    baseline-version: 0
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  datasource:
+    url: ${DVM_DB_URL:jdbc:postgresql://localhost:5432/dvm_center}
+    username: ${DVM_DB_USER:dvm}
+    password: ${DVM_DB_PASSWORD:dvm}
+
+dvm:
+  app: ${DVM_APP:all}
+  staff-username: ${DVM_STAFF_USER:admin}
+  staff-password: ${DVM_STAFF_PASSWORD:DvmCenter2026}
+  staff-name: Control desk
+  middleware-url: ${DVM_MIDDLEWARE_URL:}
+  public-url: ${DVM_PUBLIC_URL:http://127.0.0.1:8080}
