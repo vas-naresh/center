@@ -1,0 +1,51 @@
+projects:
+  - name: prajaasetu-center
+    environments:
+      - name: production
+        databases:
+          - name: prajaasetu-db
+            databaseName: prajaasetu
+            user: prajaasetu
+            plan: 0.1c-256mb
+            postgresMajorVersion: "16"
+        services:
+          - type: web
+            name: prajaasetu-middleware
+            runtime: docker
+            region: singapore
+            plan: starter
+            dockerfilePath: ./center/Dockerfile
+            dockerContext: ./center
+            healthCheckPath: /health
+            envVars:
+              - key: DVM_APP
+                value: middleware
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: prajaasetu-db
+                  property: connectionString
+
+          - type: web
+            name: prajaasetu-center
+            runtime: docker
+            region: singapore
+            plan: starter
+            dockerfilePath: ./center/Dockerfile
+            dockerContext: ./center
+            healthCheckPath: /health
+            envVars:
+              - key: DVM_APP
+                value: center
+              - key: DVM_STAFF_USER
+                value: admin
+              - key: DVM_STAFF_PASSWORD
+                generateValue: true
+              - key: DATABASE_URL
+                fromDatabase:
+                  name: prajaasetu-db
+                  property: connectionString
+              - key: DVM_MIDDLEWARE_URL
+                fromService:
+                  name: prajaasetu-middleware
+                  type: web
+                  envVarKey: RENDER_EXTERNAL_URL
