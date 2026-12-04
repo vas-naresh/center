@@ -1,6 +1,8 @@
+
 package com.divisionvoter.center.config;
 
 import com.divisionvoter.center.staff.TokenAuthFilter;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -15,89 +17,115 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 
 @Configuration
 public class SecurityConfig {
-  @Bean
-  PasswordEncoder passwordEncoder() {
-    return new BCryptPasswordEncoder();
-  }
 
-  @Bean
-  SecurityFilterChain filterChain(HttpSecurity http, TokenAuthFilter tokenAuthFilter,
-                                  @Value("${dvm.app:all}") String app) throws Exception {
-    String role = app == null ? "all" : app.trim().toLowerCase();
-    http.csrf(csrf -> csrf.disable())
-        .cors(Customizer.withDefaults())
-        .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-        .authorizeHttpRequests(auth -> {
-          auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
-          auth.requestMatchers("/health").permitAll();
-          if ("middleware".equals(role)) {
-            auth.requestMatchers("/", "/sync/**", "/api/mobile/**").permitAll();
-            auth.anyRequest().denyAll();
-          } else if ("center".equals(role)) {
-            auth.requestMatchers("/", "/index.html", "/assets/**", "/prajaasetu-logo.png",
-                "/login", "/geography", "/parties", "/clients", "/clients/**",
-                "/licenses", "/reports").permitAll();
-            auth.requestMatchers("/api/auth/login").permitAll();
-            auth.requestMatchers("/sync/**", "/api/mobile/**").denyAll();
-            auth.anyRequest().authenticated();
-          } else {
-            auth.requestMatchers("/sync/**", "/api/auth/login", "/api/mobile/**").permitAll();
-            auth.anyRequest().authenticated();
-          }
-        })
-        .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, error) -> {
-          response.setStatus(401);
-          response.setContentType("application/json");
-          response.getWriter().write("{\"error\":\"unauthorized\"}");
-        }))
-        .addFilterBefore(tokenAuthFilter, UsernamePasswordAuthenticationFilter.class);
-    return http.build();
-  }
-  @Bean
-public SecurityFilterChain securityFilterChain(
-        HttpSecurity http) throws Exception {
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
 
-    http
-        .csrf(csrf -> csrf.disable())
+    @Bean
+    SecurityFilterChain filterChain(
+            HttpSecurity http,
+            TokenAuthFilter tokenAuthFilter,
+            @Value("${dvm.app:all}") String app) throws Exception {
 
-        .authorizeHttpRequests(auth -> auth
+        String role = app == null ? "all" : app.trim().toLowerCase();
 
-            // Public frontend resources
-            .requestMatchers(
-                "/",
-                "/index.html",
-                "/assets/**",
-                "/favicon.ico",
-                "/login",
-                "/login/**"
-            ).permitAll()
+        http
+            .csrf(csrf -> csrf.disable())
 
-            // Public authentication APIs
-            .requestMatchers(
-                "/api/auth/**"
-            ).permitAll()
+            .cors(Customizer.withDefaults())
 
-            // All remaining requests require authentication
-            .anyRequest().authenticated()
-        );
+            .sessionManagement(session ->
+                session.sessionCreationPolicy(
+                    SessionCreationPolicy.STATELESS
+                )
+            )
 
-    return http.build();
-}
-  .authorizeHttpRequests(auth -> auth
+            .authorizeHttpRequests(auth -> {
 
-    .requestMatchers(
-        "/",
-        "/index.html",
-        "/assets/**",
-        "/favicon.ico",
-        "/login",
-        "/login/**"
-    ).permitAll()
+                auth.requestMatchers(
+                    HttpMethod.OPTIONS, "/**"
+                ).permitAll();
 
-    .requestMatchers(
-        "/api/auth/**"
-    ).permitAll()
+                auth.requestMatchers("/health").permitAll();
 
-    .anyRequest().authenticated()
-)
+                // CENTER APPLICATION
+                if ("center".equals(role)) {
+
+                    auth.requestMatchers(
+                        "/",
+                        "/index.html",
+                        "/assets/**",
+                        "/favicon.ico",
+                        "/prajaasetu-logo.png",
+                        "/login",
+                        "/login/**"
+                    ).permitAll();
+
+                    auth.requestMatchers(
+                        "/api/auth/login"
+                    ).permitAll();
+
+                    auth.requestMatchers(
+                        "/sync/**",
+                        "/api/mobile/**"
+                    ).denyAll();
+
+                    auth.anyRequest().authenticated();
+
+                }
+
+                // MIDDLEWARE APPLICATION
+                else if ("middleware".equals(role)) {
+
+                    auth.requestMatchers(
+                        "/",
+                        "/sync/**",
+                        "/api/mobile/**"
+                    ).permitAll();
+
+                    auth.anyRequest().denyAll();
+
+                }
+
+                // DEFAULT / ALL APPLICATION
+                else {
+
+                    auth.requestMatchers(
+                        "/",
+                        "/index.html",
+                        "/assets/**",
+                        "/favicon.ico",
+                        "/prajaasetu-logo.png",
+                        "/login",
+                        "/login/**",
+                        "/api/auth/login",
+                        "/sync/**",
+                        "/api/mobile/**"
+                    ).permitAll();
+
+                    auth.anyRequest().authenticated();
+                }
+            })
+
+            .exceptionHandling(ex ->
+                ex.authenticationEntryPoint(
+                    (request, response, error) -> {
+                        response.setStatus(401);
+                        response.setContentType("application/json");
+                        response.getWriter().write(
+                            "{\"error\":\"unauthorized\"}"
+                        );
+                    }
+                )
+            )
+
+            .addFilterBefore(
+                tokenAuthFilter,
+                UsernamePasswordAuthenticationFilter.class
+            );
+
+        return http.build();
+    }
 }
