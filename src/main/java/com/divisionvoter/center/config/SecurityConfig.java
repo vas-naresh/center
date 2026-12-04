@@ -83,4 +83,21 @@ public SecurityFilterChain securityFilterChain(
 
     return http.build();
 }
+  .authorizeHttpRequests(auth -> auth
+
+    .requestMatchers(
+        "/",
+        "/index.html",
+        "/assets/**",
+        "/favicon.ico",
+        "/login",
+        "/login/**"
+    ).permitAll()
+
+    .requestMatchers(
+        "/api/auth/**"
+    ).permitAll()
+
+    .anyRequest().authenticated()
+)
 }
