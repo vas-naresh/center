@@ -3,10 +3,7 @@ server:
   tomcat:
     max-http-form-post-size: 20MB
     max-swallow-size: 20MB
-spring:
-  web:
-    resources:
-      static-locations: classpath:/static/,file:/app/public/
+
 spring:
   application:
     name: division-voter-center
